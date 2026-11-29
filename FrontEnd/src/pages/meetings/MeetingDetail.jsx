@@ -282,63 +282,53 @@ export default function MeetingDetail({
       ) : (
         <>
           <main className="meeting-detail-main">
-            <div className={`meeting-detail-cover${(meeting.imageUrls?.[0] || meeting.representativeImageUrl) ? ' has-image' : ''}`} aria-label="모임 대표 이미지">
-              {(meeting.imageUrls?.[0] || meeting.representativeImageUrl) ? <img src={getMeetingImageUrl(meeting.imageUrls?.[0] || meeting.representativeImageUrl)} alt="모임 대표" /> : <><DetailIcon name="image" /><span>모임 대표 이미지</span></>}
-            </div>
-            {meeting.imageUrls?.length > 1 && <div className="meeting-detail-gallery" aria-label="모임 추가 이미지">{meeting.imageUrls.slice(1).map((imageUrl,index)=><img key={imageUrl} src={getMeetingImageUrl(imageUrl)} alt={`모임 사진 ${index+2}`} />)}</div>}
-            <div className="meeting-detail-content">
-              <div className="meeting-detail-meta">
-                <span>{meeting.category ?? '카테고리 미정'}</span>
-                <span className="meeting-detail-status">
-                  {participation.confirmed ? '참가 마감' : meeting.status ?? '모집 중'}
-                </span>
+            <section className="meeting-detail-visual" aria-label="모임 사진">
+              <div className={`meeting-detail-cover${(meeting.imageUrls?.[0] || meeting.representativeImageUrl) ? ' has-image' : ''}`}>
+                {(meeting.imageUrls?.[0] || meeting.representativeImageUrl)
+                  ? <img src={getMeetingImageUrl(meeting.imageUrls?.[0] || meeting.representativeImageUrl)} alt={`${meeting.title} 대표 사진`} />
+                  : <><DetailIcon name="image" /><span>모임 대표 이미지</span></>}
+                <div className="meeting-detail-cover-badges">
+                  <span className="meeting-detail-category">{meeting.category ?? '카테고리 미정'}</span>
+                  <span className={`meeting-detail-status${participation.confirmed || participation.full ? ' is-closed' : ''}`}>
+                    {participation.confirmed || participation.full ? '모집 마감' : meeting.status ?? '모집 중'}
+                  </span>
+                </div>
               </div>
+              {meeting.imageUrls?.length > 1 && (
+                <div className="meeting-detail-gallery" aria-label="모임 추가 이미지">
+                  {meeting.imageUrls.slice(1).map((imageUrl, index) => (
+                    <img key={imageUrl} src={getMeetingImageUrl(imageUrl)} alt={`모임 사진 ${index + 2}`} />
+                  ))}
+                </div>
+              )}
+            </section>
+            <div className="meeting-detail-content">
+              <p className="meeting-detail-eyebrow">함께할 사람을 찾고 있어요</p>
               <h2>{meeting.title}</h2>
               <dl className="meeting-detail-facts">
                 <div>
-                  <dt>
-                    <DetailIcon name="pin" />
-                    <span className="meeting-detail-sr-only">위치</span>
-                  </dt>
-                  <dd>
-                    {meeting.placeName ?? meeting.place ?? '장소 미정'}
-                    {hasDistance && ` · ${distance.toFixed(1)}km`}
-                  </dd>
+                  <dt><DetailIcon name="pin" /><span>장소</span></dt>
+                  <dd>{meeting.placeName ?? meeting.place ?? '장소 미정'}{hasDistance && <small>{distance.toFixed(1)}km</small>}</dd>
                 </div>
                 <div>
-                  <dt>
-                    <DetailIcon name="clock" />
-                    <span className="meeting-detail-sr-only">시간</span>
-                  </dt>
-                  <dd>
-                    {startsAt
-                      ? String(startsAt).replace('T', ' ').slice(0, 16)
-                      : '일정 미정'}
-                  </dd>
+                  <dt><DetailIcon name="clock" /><span>일정</span></dt>
+                  <dd>{startsAt ? String(startsAt).replace('T', ' ').slice(0, 16) : '일정 미정'}</dd>
                 </div>
                 <div>
-                  <dt>
-                    <DetailIcon name="people" />
-                    <span className="meeting-detail-sr-only">참여 인원</span>
-                  </dt>
-                  <dd>
-                    {participation.currentMembers ??
-                      meeting.currentMembers ??
-                      0}{' '}
-                    / {participation.maxMembers || meeting.maxMembers || '-'}명
-                    참여
-                  </dd>
+                  <dt><DetailIcon name="people" /><span>참여 인원</span></dt>
+                  <dd>{participation.currentMembers ?? meeting.currentMembers ?? 0}<span className="meeting-detail-member-divider">/</span>{participation.maxMembers || meeting.maxMembers || '-'}명</dd>
                 </div>
               </dl>
-              <section
-                className="meeting-detail-description"
-                aria-labelledby="meeting-description-title">
-                <h3 id="meeting-description-title">이런 모임이에요</h3>
-                <p>
-                  {meeting.description?.trim() ||
-                    '아직 등록된 모임 소개가 없어요.'}
-                </p>
+              <section className="meeting-detail-description" aria-labelledby="meeting-description-title">
+                <h3 id="meeting-description-title">모임 소개</h3>
+                <p>{meeting.description?.trim() || '아직 등록된 모임 소개가 없어요.'}</p>
               </section>
+              {participation.confirmed && (
+                <section className="meeting-detail-announcement" aria-label="모임 공지">
+                  <span>모임 공지</span>
+                  <p>{participation.announcement || meeting.announcement || '등록된 공지가 없습니다.'}</p>
+                </section>
+              )}
             </div>
           </main>
           <footer className="meeting-detail-actions">

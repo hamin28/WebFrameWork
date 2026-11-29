@@ -220,6 +220,7 @@ export default function App() {
     return (
       <>
         <MyPage
+          key={homeVersion}
           userName={loginInfo.name}
           token={loginInfo.token}
           savedCount={favoriteMeetings.length}
@@ -251,6 +252,7 @@ export default function App() {
       <>
         {detailReturnScreen === 'mypage' ? (
           <MyPage
+            key={homeVersion}
             userName={loginInfo.name}
             token={loginInfo.token}
             savedCount={favoriteMeetings.length}
@@ -312,6 +314,7 @@ export default function App() {
           }}
           onMeetingDeleted={(meetingId) => {
             setSelectedMeeting(null);
+            setHomeVersion((version) => version + 1);
             setFavoriteMeetings((current) =>
               current.filter((item) => item.id !== meetingId),
             );

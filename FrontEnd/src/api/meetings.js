@@ -1,5 +1,4 @@
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+import { API_BASE_URL, apiRequest } from './client.js';
 
 // 모임 등록
 export function getMeetingImageUrl(imageUrl) {
@@ -17,25 +16,16 @@ export async function createMeeting({ token, meeting, images = [] }) {
 
   images.slice(0, 3).forEach((image) => formData.append('images', image));
 
-  const response = await fetch(`${API_BASE_URL}/api/meetings`, {
+  return apiRequest('/api/meetings', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
     },
     body: formData,
+  }, {
+    parseResponse: 'optional',
+    fallbackMessage: (response) => `모임 등록에 실패했습니다. (${response.status})`,
   });
-
-  const result = await response.json().catch(() => null);
-  if (!response.ok) {
-    throw new Error(
-      result?.message ||
-        result?.error ||
-        result?.detail ||
-        `모임 등록에 실패했습니다. (${response.status})`,
-    );
-  }
-
-  return result;
 }
 
 // 목록 조회
@@ -55,103 +45,74 @@ export async function getMeetings(token, { bounds, category, keyword, signal } =
   const path = bounds ? '/api/meetings/nearby' : '/api/meetings';
 
   // 현재 위치에서 검색 버튼 클릭 시 백엔드에 데이터 전달하는 코드
-  const response = await fetch(
-    `${API_BASE_URL}${path}${query ? `?${query}` : ''}`,
-    {
-      signal,
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    },
-  );
-
-  if (!response.ok) {
-    throw new Error(`모임 목록을 불러오지 못했습니다. (${response.status})`);
-  }
-
-  return response.json();
+  return apiRequest(`${path}${query ? `?${query}` : ''}`, {
+    signal,
+    headers: { Authorization: `Bearer ${token}` },
+  }, {
+    fallbackMessage: (response) => `모임 목록을 불러오지 못했습니다. (${response.status})`,
+    errorFields: [],
+  });
 }
 
 // 내가 만든 모임 목록
 export async function getMyMeetings(token) {
-  const response = await fetch(`${API_BASE_URL}/api/meetings/mine`, {
+  return apiRequest('/api/meetings/mine', {
     headers: { Authorization: `Bearer ${token}` },
+  }, {
+    fallbackMessage: (response) => `내 모임을 불러오지 못했습니다. (${response.status})`,
+    errorFields: [],
   });
-
-  if (!response.ok) {
-    throw new Error(`내 모임을 불러오지 못했습니다. (${response.status})`);
-  }
-
-  return response.json();
 }
 
 // 공유 링크로 진입한 모임 상세 정보
 export async function getJoinedMeetings(token) {
-  const response = await fetch(`${API_BASE_URL}/api/meetings/participating`, {
+  return apiRequest('/api/meetings/participating', {
     headers: { Authorization: `Bearer ${token}` },
+  }, {
+    fallbackMessage: (response) => `참여 예정 모임을 불러오지 못했습니다. (${response.status})`,
+    errorFields: [],
   });
-
-  if (!response.ok) {
-    throw new Error(`참여 예정 모임을 불러오지 못했습니다. (${response.status})`);
-  }
-
-  return response.json();
 }
 
 // 공유 링크로 진입한 모임 상세 정보
 export async function getMeetingById(meetingId) {
-  const response = await fetch(`${API_BASE_URL}/api/meetings/${meetingId}`);
-
-  if (!response.ok) {
-    throw new Error(`모임 정보를 불러오지 못했습니다. (${response.status})`);
-  }
-
-  return response.json();
+  return apiRequest(`/api/meetings/${meetingId}`, {}, {
+    fallbackMessage: (response) => `모임 정보를 불러오지 못했습니다. (${response.status})`,
+    errorFields: [],
+  });
 }
 
 export async function confirmMeeting(token, meetingId, announcement) {
-  const response = await fetch(`${API_BASE_URL}/api/meetings/${meetingId}/confirm`, {
+  return apiRequest(`/api/meetings/${meetingId}/confirm`, {
     method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ announcement }),
+  }, {
+    parseResponse: 'optional',
+    fallbackMessage: (response) => `모임 확정에 실패했어요. (${response.status})`,
+    errorFields: ['message', 'detail'],
   });
-  const result = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(result?.message || result?.detail || `모임 확정에 실패했어요. (${response.status})`);
-  return result;
 }
 
 export async function deleteMeeting(token, meetingId) {
-  const response = await fetch(`${API_BASE_URL}/api/meetings/${meetingId}`, {
+  return apiRequest(`/api/meetings/${meetingId}`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` },
+  }, {
+    parseResponse: 'optional',
+    fallbackMessage: (response) => `모임 삭제에 실패했어요. (${response.status})`,
+    errorFields: ['message', 'detail'],
   });
-  const result = await response.json().catch(() => null);
-  if (!response.ok) {
-    throw new Error(
-      result?.message || result?.detail || `모임 삭제에 실패했어요. (${response.status})`,
-    );
-  }
-  return result;
 }
 
 async function requestParticipation(token, meetingId, method = 'GET') {
-  const response = await fetch(
-    `${API_BASE_URL}/api/meetings/${meetingId}/participation`,
-    {
-      method,
-      headers: { Authorization: `Bearer ${token}` },
-    },
-  );
-
-  const result = await response.json().catch(() => null);
-  if (!response.ok) {
-    throw new Error(
-      result?.message ||
-        result?.detail ||
-        `참여 정보를 처리하지 못했습니다. (${response.status})`,
-    );
-  }
-
-  return result;
+  return apiRequest(`/api/meetings/${meetingId}/participation`, {
+    method,
+    headers: { Authorization: `Bearer ${token}` },
+  }, {
+    parseResponse: 'optional',
+    fallbackMessage: (response) => `참여 정보를 처리하지 못했습니다. (${response.status})`,
+    errorFields: ['message', 'detail'],
+  });
 }
 
 export function getMeetingParticipation(token, meetingId) {

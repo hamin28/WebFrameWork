@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { FiArrowLeft, FiSearch } from 'react-icons/fi';
+import { API_BASE_URL } from '../../api/client.js';
 import BrandHomeButton from '../../components/layout/BrandHomeButton.jsx';
 import './Auth.css';
 import './SignupPage.css';
@@ -149,7 +150,7 @@ export default function SignupPage({ onBack, onHome }) {
     // api에 있는 데이터 확인
     try {
       const response = await fetch(
-        `http://localhost:8080/api/check-userid?userId=${encodeURIComponent(userId)}`,
+        `${API_BASE_URL}/api/check-userid?userId=${encodeURIComponent(userId)}`,
       );
 
       if (!response.ok) throw new Error('중복 확인 요청 실패');
@@ -242,7 +243,7 @@ export default function SignupPage({ onBack, onHome }) {
       return;
     }
     try {
-      const response = await fetch('http://localhost:8080/api/signup', {
+      const response = await fetch(`${API_BASE_URL}/api/signup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
