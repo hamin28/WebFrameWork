@@ -30,6 +30,7 @@ function MoijaIllustration() {
     <svg
       className="hero-illustration"
       viewBox="0 0 700 650"
+      preserveAspectRatio="xMidYMid meet"
       role="img"
       aria-labelledby="moija-art-title moija-art-description"
       xmlns="http://www.w3.org/2000/svg">

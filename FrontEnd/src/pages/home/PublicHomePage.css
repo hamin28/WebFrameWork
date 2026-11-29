@@ -128,13 +128,14 @@
   gap: clamp(32px, 5vw, 76px);
   margin: 0 auto;
   padding: 42px clamp(36px, 6vw, 88px) 68px;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 .hero-visual {
   width: 100%;
   max-width: 700px;
   justify-self: center;
-  aspect-ratio: 1.06;
+  aspect-ratio: 700 / 650;
   animation: moija-enter-left 0.95s cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 .hero-illustration {
@@ -410,7 +411,7 @@
   }
   .hero-visual {
     width: min(100%, 460px);
-    aspect-ratio: 1.1;
+    aspect-ratio: 700 / 650;
     order: 0;
   }
   .hero-copy {
