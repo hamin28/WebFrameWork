@@ -91,7 +91,11 @@ body {
   border-radius: 16px;
   background: #e5e7eb;
 } /* 회색 점선 로고 상자를 그립니다. */
-.login-logo svg { width: 16px; height: 16px; color: #555; }
+.login-logo svg {
+  width: 16px;
+  height: 16px;
+  color: #555;
+}
 .login-brand h1 {
   margin: 0;
   font-size: 24px;
@@ -271,4 +275,9 @@ body {
   }
 }
 
-.auth-brand-home { position: absolute; z-index: 2; top: 55px; left: 22px; }
+.auth-brand-home {
+  position: absolute;
+  z-index: 2;
+  top: 55px;
+  left: 22px;
+}
