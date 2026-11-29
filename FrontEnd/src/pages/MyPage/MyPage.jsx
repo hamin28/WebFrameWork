@@ -215,27 +215,27 @@ export default function MyPage({
         <BrandHomeButton onClick={onBackHome} className="mypage-brand-home" />
         <p className="mypage-eyebrow">MY PAGE</p>
         <h1>마이페이지</h1>
-        <nav className="mypage-tabs" aria-label="마이페이지 메뉴">
-          {[
-            { id: 'profile', label: '내 정보' },
-            { id: 'meetings', label: '내 모임' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className={pageTab === tab.id ? 'is-active' : ''}
-              aria-current={pageTab === tab.id ? 'page' : undefined}
-              onClick={() => setPageTab(tab.id)}>
-              {tab.label}
-            </button>
-          ))}
-        </nav>
       </header>
 
       <main className="mypage-content">
-        {pageTab === 'profile' ? (
-          <>
-            <section className="mypage-panel mypage-profile-panel">
+        <section className="mypage-panel mypage-profile-panel">
+          <nav className="mypage-tabs" aria-label="마이페이지 메뉴">
+            {[
+              { id: 'profile', label: '내 정보' },
+              { id: 'meetings', label: '내 모임' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={pageTab === tab.id ? 'is-active' : ''}
+                aria-current={pageTab === tab.id ? 'page' : undefined}
+                onClick={() => setPageTab(tab.id)}>
+                {tab.label}
+              </button>
+            ))}
+          </nav>
+          {pageTab === 'profile' ? (
+          <div className="mypage-profile-body">
               <div className="mypage-profile-summary">
                 <div className="mypage-avatar" aria-hidden="true">
                   <MyPageIcon name="user" />
@@ -320,12 +320,10 @@ export default function MyPage({
                   <span>찜한 모임</span>
                 </button>
               </div>
-            </section>
-
-          </>
+          </div>
         ) : (
           <div className="mypage-meetings-layout">
-            <section className="mypage-panel mypage-meeting-summary">
+            <section className="mypage-meeting-summary">
               <div>
                 <strong>{joinedMeetings.length}</strong>
                 <span>참여한 모임</span>
@@ -398,7 +396,8 @@ export default function MyPage({
               )}
             </section>
           </div>
-        )}
+          )}
+        </section>
       </main>
 
       <footer className="mypage-footer">

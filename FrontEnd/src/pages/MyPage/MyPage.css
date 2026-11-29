@@ -12,7 +12,12 @@
   overflow: hidden;
   color: var(--mypage-ink);
   background: #f6f6f6;
-  font-family: Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family:
+    Pretendard,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
 }
 
 @media (min-width: 900px) {
@@ -43,7 +48,7 @@
   position: relative;
   z-index: 1;
   flex: 0 0 auto;
-  padding: 58px 20px 0;
+  padding: 58px 20px 18px;
   background: #fff;
 }
 
@@ -65,7 +70,8 @@
 
 .mypage-tabs {
   display: flex;
-  margin-top: 16px;
+  width: min(360px, 100%);
+  margin: 0 auto;
   border-bottom: 1px solid #e8e9eb;
 }
 
@@ -117,6 +123,11 @@
   padding: 20px;
   border: 1px solid #eceef0;
   border-radius: 14px;
+}
+
+.mypage-profile-body,
+.mypage-meetings-layout {
+  margin-top: 22px;
 }
 
 .mypage-profile-summary {
@@ -378,9 +389,16 @@
   cursor: pointer;
 }
 
-.mypage-footer button:hover { color: #55585e; }
-.mypage-footer button:focus-visible { outline: 2px solid #d5ae2c; outline-offset: 3px; }
-.mypage-footer-logout { margin-left: auto; }
+.mypage-footer button:hover {
+  color: #55585e;
+}
+.mypage-footer button:focus-visible {
+  outline: 2px solid #d5ae2c;
+  outline-offset: 3px;
+}
+.mypage-footer-logout {
+  margin-left: auto;
+}
 
 .mypage-meetings-layout {
   min-width: 0;
@@ -389,7 +407,7 @@
 .mypage-meeting-summary {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin: 12px 16px 0;
+  margin: 0;
   padding: 13px 0;
   border: 1px solid #e7e8ea;
   border-radius: 5px;
@@ -417,7 +435,8 @@
 
 .mypage-activity-tabs {
   display: flex;
-  margin: 17px 20px 0;
+  width: min(360px, 100%);
+  margin: 17px 0 0;
   border-bottom: 1px solid #e2e3e5;
 }
 
@@ -448,7 +467,7 @@
 }
 
 .mypage-meetings-section {
-  padding: 18px 16px 20px;
+  padding: 18px 0 20px;
 }
 
 .mypage-section-heading {
@@ -835,7 +854,12 @@
   }
 }
 
-.mypage-meeting-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mypage-meeting-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
 /* Desktop layout follows the full-width home page instead of the phone frame. */
 @media (min-width: 900px) {
@@ -849,18 +873,29 @@
   }
 
   .mypage-header {
-    padding: 76px 32px 0;
+    padding: 76px 32px 24px;
     border-bottom: 1px solid #e8eaed;
   }
-  .mypage-eyebrow { font-size: 12px; }
-  .mypage-header h1 { margin-top: 6px; font-size: 28px; }
-  .mypage-tabs { width: min(360px, 100%); margin-top: 24px; border-bottom: 0; }
-  .mypage-tabs button { padding-bottom: 16px; font-size: 15px; }
-  .mypage-tabs button.is-active::after { right: 20px; left: 20px; background: #24251f; }
+  .mypage-eyebrow {
+    font-size: 12px;
+  }
+  .mypage-header h1 {
+    margin-top: 6px;
+    font-size: 28px;
+  }
+  .mypage-tabs button {
+    padding-bottom: 16px;
+    font-size: 15px;
+  }
+  .mypage-tabs button.is-active::after {
+    right: 20px;
+    left: 20px;
+    background: #24251f;
+  }
 
   .mypage-content {
     display: grid;
-    grid-template-columns: minmax(0, 1.7fr) minmax(280px, .8fr);
+    grid-template-columns: minmax(0, 1.7fr) minmax(280px, 0.8fr);
     align-content: start;
     gap: 20px;
     padding: 24px 32px 36px;
@@ -879,50 +914,154 @@
     margin: 0;
     padding: 30px;
   }
-  .mypage-avatar { width: 88px; height: 88px; }
-  .mypage-name-row h2 { font-size: 24px; }
-  .mypage-member-badge { padding: 5px 10px; font-size: 11px; }
-  .mypage-user-id, .mypage-address { font-size: 13px; }
-  .mypage-bio { margin-top: 26px; padding: 18px; border-radius: 10px; }
-  .mypage-bio h3, .mypage-interests h3 { font-size: 13px; }
-  .mypage-bio p, .mypage-interests > p { font-size: 14px; }
-  .mypage-interests { margin-top: 25px; }
-  .mypage-interest-empty, .mypage-interest-list span { font-size: 13px; }
-  .mypage-profile-actions { gap: 12px; margin-top: 25px; }
-  .mypage-profile-actions button { min-height: 46px; border-radius: 10px; font-size: 14px; }
-  .mypage-stats { margin-top: 20px; padding: 20px 0; border-radius: 12px; }
-  .mypage-stats strong { font-size: 23px; }
-  .mypage-stats span { font-size: 12px; }
+  .mypage-avatar {
+    width: 88px;
+    height: 88px;
+  }
+  .mypage-name-row h2 {
+    font-size: 24px;
+  }
+  .mypage-member-badge {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+  .mypage-user-id,
+  .mypage-address {
+    font-size: 13px;
+  }
+  .mypage-bio {
+    margin-top: 26px;
+    padding: 18px;
+    border-radius: 10px;
+  }
+  .mypage-bio h3,
+  .mypage-interests h3 {
+    font-size: 13px;
+  }
+  .mypage-bio p,
+  .mypage-interests > p {
+    font-size: 14px;
+  }
+  .mypage-interests {
+    margin-top: 25px;
+  }
+  .mypage-interest-empty,
+  .mypage-interest-list span {
+    font-size: 13px;
+  }
+  .mypage-profile-actions {
+    gap: 12px;
+    margin-top: 25px;
+  }
+  .mypage-profile-actions button {
+    min-height: 46px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .mypage-stats {
+    margin-top: 20px;
+    padding: 20px 0;
+    border-radius: 12px;
+  }
+  .mypage-stats strong {
+    font-size: 23px;
+  }
+  .mypage-stats span {
+    font-size: 12px;
+  }
 
-  .mypage-footer { background: #f6f7f9; }
-  .mypage-footer-inner { max-width: 1100px; min-height: 70px; margin: 0 auto; padding: 18px 32px; }
-  .mypage-footer button { font-size: 12px; }
+  .mypage-footer {
+    background: #f6f7f9;
+  }
+  .mypage-footer-inner {
+    max-width: 1100px;
+    min-height: 70px;
+    margin: 0 auto;
+    padding: 18px 32px;
+  }
+  .mypage-footer button {
+    font-size: 12px;
+  }
 
   .mypage-meetings-layout {
-    grid-column: 1 / -1;
-    width: min(100%, 860px);
-    justify-self: center;
+    width: 100%;
   }
-  .mypage-meeting-summary { margin: 0; padding: 24px 0; }
-  .mypage-meeting-summary strong { font-size: 24px; }
-  .mypage-meeting-summary span { font-size: 13px; }
-  .mypage-activity-tabs { width: min(360px, 100%); margin: 20px 0 0; }
-  .mypage-activity-tabs button { padding-bottom: 14px; font-size: 14px; }
-  .mypage-meetings-section { padding: 24px 0 0; }
-  .mypage-section-heading { margin: 0 0 16px; }
-  .mypage-section-heading h2 { font-size: 20px; }
-  .mypage-section-heading p { font-size: 13px; }
-  .mypage-meeting-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .mypage-meeting-card { padding: 18px; border-radius: 12px; }
-  .mypage-meeting-image { width: 76px; height: 76px; border-radius: 9px; }
-  .mypage-meeting-info strong { font-size: 15px; }
-  .mypage-meeting-category, .mypage-meeting-detail, .mypage-meeting-date { font-size: 12px; }
-  .mypage-meeting-status { font-size: 11px; }
-  .mypage-empty-state { min-height: 280px; }
-  .mypage-empty-state strong { font-size: 16px; }
-  .mypage-empty-state p { font-size: 13px; }
-  .mypage-toast { bottom: 86px; }
+  .mypage-meeting-summary {
+    margin: 0;
+    padding: 24px 0;
+  }
+  .mypage-meeting-summary strong {
+    font-size: 24px;
+  }
+  .mypage-meeting-summary span {
+    font-size: 13px;
+  }
+  .mypage-activity-tabs {
+    width: min(360px, 100%);
+    margin: 20px 0 0;
+  }
+  .mypage-activity-tabs button {
+    padding-bottom: 14px;
+    font-size: 14px;
+  }
+  .mypage-meetings-section {
+    padding: 24px 0 0;
+  }
+  .mypage-section-heading {
+    margin: 0 0 16px;
+  }
+  .mypage-section-heading h2 {
+    font-size: 20px;
+  }
+  .mypage-section-heading p {
+    font-size: 13px;
+  }
+  .mypage-meeting-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .mypage-meeting-card {
+    padding: 18px;
+    border-radius: 12px;
+  }
+  .mypage-meeting-image {
+    width: 76px;
+    height: 76px;
+    border-radius: 9px;
+  }
+  .mypage-meeting-info strong {
+    font-size: 15px;
+  }
+  .mypage-meeting-category,
+  .mypage-meeting-detail,
+  .mypage-meeting-date {
+    font-size: 12px;
+  }
+  .mypage-meeting-status {
+    font-size: 11px;
+  }
+  .mypage-empty-state {
+    min-height: 280px;
+  }
+  .mypage-empty-state strong {
+    font-size: 16px;
+  }
+  .mypage-empty-state p {
+    font-size: 13px;
+  }
+  .mypage-toast {
+    bottom: 86px;
+  }
 }
 
-.mypage-brand-home { position: absolute; top: 17px; left: 20px; }
-@media (min-width: 900px) { .mypage-brand-home { top: 28px; left: 32px; } }
+.mypage-brand-home {
+  position: absolute;
+  top: 17px;
+  left: 20px;
+}
+@media (min-width: 900px) {
+  .mypage-brand-home {
+    top: 28px;
+    left: 32px;
+  }
+}

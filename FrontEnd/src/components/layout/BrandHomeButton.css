@@ -10,23 +10,23 @@
   white-space: nowrap;
 }
 .brand-home-word {
-  background: linear-gradient(120deg, #a96a00 0%, #e5aa00 42%, #ffd43b 76%, #f4bd24 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #252622;
   font-size: 25px;
-  font-weight: 900;
-  letter-spacing: -.06em;
+  font-weight: 800;
+  letter-spacing: -0.055em;
   line-height: 1.1;
 }
-.brand-home-dot {
-  width: 7px;
-  height: 7px;
-  align-self: flex-end;
-  margin-bottom: 3px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ffe589, #edb600);
+
+.brand-home-button:hover .brand-home-word {
+  color: #55574f;
 }
-.brand-home-button:hover .brand-home-word { filter: brightness(.88); }
-.brand-home-button:focus-visible { outline: 2px solid #bd8d05; outline-offset: 4px; border-radius: 3px; }
-@media (max-width: 760px) { .brand-home-word { font-size: 22px; } }
+.brand-home-button:focus-visible {
+  outline: 2px solid #bd8d05;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+@media (max-width: 760px) {
+  .brand-home-word {
+    font-size: 22px;
+  }
+}

@@ -681,7 +681,6 @@ export default function HomePage({
           meetings={favoriteMeetings}
           errorMessage={favoritesError}
           onClose={onCloseFavorites}
-          onHome={onHome}
           onMeetingSelect={onMeetingSelect}
           onToggleFavorite={onToggleFavorite}
         />

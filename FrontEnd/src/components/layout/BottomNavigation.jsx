@@ -26,7 +26,11 @@ export default function BottomNavigation({ activeTab = 'home', onNavigate }) {
 
   return (
     <>
-      {toastMessage && <div role="status" className="footer-toast">{toastMessage}</div>}
+      {toastMessage && (
+        <div role="status" className="footer-toast">
+          {toastMessage}
+        </div>
+      )}
       <nav className="app-footer glass-dock" aria-label="하단 메뉴">
         {ITEMS.map((item) => {
           const isActive = activeTab === item.id;
@@ -39,10 +43,14 @@ export default function BottomNavigation({ activeTab = 'home', onNavigate }) {
               onClick={() => {
                 const wasHandled = onNavigate?.(item.id);
                 if (!wasHandled) setToastMessage(item.message);
-              }}
-            >
+              }}>
               <FooterIcon name={item.id} />
-              <span className={isActive ? 'glass-dock-label-active' : 'glass-dock-label'}>{item.label}</span>
+              <span
+                className={
+                  isActive ? 'glass-dock-label-active' : 'glass-dock-label'
+                }>
+                {item.label}
+              </span>
             </button>
           );
         })}

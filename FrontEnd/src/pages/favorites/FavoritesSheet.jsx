@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { FiCalendar, FiChevronDown, FiFilter, FiHeart, FiImage, FiMapPin, FiUsers, FiX } from 'react-icons/fi';
 import { getMeetingImageUrl } from '../../api/meetings.js';
-import BrandHomeButton from '../../components/layout/BrandHomeButton.jsx';
 import './FavoritesSheet.css';
 
 const CATEGORIES = ['전체', '운동', '카페', '맛집', '전시', '보드게임', '스터디', '기타'];
@@ -68,15 +68,26 @@ export default function FavoritesSheet({
   meetings = [],
   errorMessage = '',
   onClose,
-  onHome,
   onMeetingSelect,
   onToggleFavorite,
 }) {
+  const dialog = useRef(null);
   const [category, setCategory] = useState('전체');
   const [sort, setSort] = useState('최신순');
   const [sortOpen, setSortOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [actionError, setActionError] = useState('');
+
+  useEffect(() => {
+    const element = dialog.current;
+    const previousOverflow = document.body.style.overflow;
+    element.showModal();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      if (element.open) element.close();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
 
   const removeFavorite = async (meeting) => {
     setActionError('');
@@ -105,14 +116,20 @@ export default function FavoritesSheet({
     return filtered;
   }, [category, meetings, sort]);
 
-  return (
-    <section className="favorites-sheet" role="dialog" aria-label="찜한 모임">
-      <button className="favorites-sheet-handle" type="button" aria-label="찜 목록 닫기" onClick={onClose}>
-        <span />
-      </button>
-
+  return createPortal(
+    <dialog
+      ref={dialog}
+      className="favorites-dialog"
+      aria-label="찜한 모임"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}>
+    <section className="favorites-sheet">
       <header className="favorites-sheet-header">
-        <div className="favorites-brand-row"><BrandHomeButton onClick={onHome} /></div>
         <div className="favorites-sheet-heading">
           <div>
             <h2>찜한 모임 <span>{meetings.length}</span></h2>
@@ -146,7 +163,7 @@ export default function FavoritesSheet({
             >
               <CardIcon name="filter" />필터
             </button>
-            <button className="favorites-desktop-close" type="button" aria-label="찜 목록 닫기" onClick={onClose}>
+            <button className="favorites-close" type="button" aria-label="찜 목록 닫기" onClick={onClose}>
               <FiX aria-hidden="true" />
             </button>
           </div>
@@ -185,5 +202,7 @@ export default function FavoritesSheet({
         )}
       </div>
     </section>
+    </dialog>,
+    document.body,
   );
 }

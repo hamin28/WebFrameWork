@@ -15,7 +15,9 @@
   border: 12px solid #171717;
   border-radius: 54px;
   background: #171717;
-  box-shadow: 0 0 0 2px #626367, 0 24px 60px #0003;
+  box-shadow:
+    0 0 0 2px #626367,
+    0 24px 60px #0003;
 }
 
 .phone-screen {
