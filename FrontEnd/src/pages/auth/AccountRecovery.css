@@ -1,112 +1,46 @@
-.find-id-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
-  border-bottom: 1px solid #f3f4f6;
-}
-
-.find-id-back {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  min-height: 40px;
-  padding: 4px;
-  border: 0;
-  background: transparent;
-  color: #222;
-}
-
-.find-id-header h1 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.find-id-content {
-  flex: 1;
-  padding: 32px 24px;
-}
-
-.find-id-intro {
+.login-page.recovery-page {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 32px;
+  justify-content: center;
+  gap: 28px;
+  padding: 48px 20px;
+  background: #fff;
+  color: #24251f;
 }
-
-.find-id-icon {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 12px;
-  border: 1px solid #e5e7eb;
-  border-radius: 50%;
-  background: #f3f4f6;
-  color: #9ca3af;
-}
-
-.find-id-intro p {
-  margin: 0;
-  color: #6b7280;
-  font-size: 14px;
-  line-height: 1.625;
-  text-align: center;
-}
-
-.find-id-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.find-id-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: #374151;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.find-id-required {
-  color: #9ca3af;
-}
-
-.find-id-field input {
-  width: 100%;
-  min-width: 0;
-  padding: 0 0 8px;
-  border: 0;
-  border-bottom: 1px solid #d1d5db;
-  border-radius: 0;
-  background: transparent;
-  color: #111827;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 20px;
-}
-
-.find-id-field input::placeholder {
-  color: #9ca3af;
-  opacity: 1;
-}
-
-.find-id-field input:focus {
-  border-bottom-color: #111827;
-}
-
-.find-id-submit {
+.recovery-page > .brand-home-button { font-size: 28px; font-weight: 900; }
+.recovery-page > .brand-home-button .brand-home-dot { width: 6px; height: 6px; align-self: flex-end; margin-bottom: 6px; }
+.recovery-page .find-id-phone {
   display: block;
-  margin-top: 24px;
+  width: min(100%, 560px);
+  min-height: 0;
+  padding: 30px 36px 36px;
+  border: 1px solid #e9e9e6;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgb(36 37 31 / 7%);
 }
-
+.recovery-page .find-id-phone::before { content: none; }
+.find-id-header { display: flex; align-items: center; }
+.find-id-back { display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; border: 0; background: transparent; color: #292a25; font-size: 14px; }
+.find-id-back svg { width: 19px; height: 19px; }
+.find-id-content { padding-top: 28px; }
+.find-id-intro { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 32px; }
+.find-id-icon { color: #24251f; margin-bottom: 16px; line-height: 0; }
+.find-id-icon svg { width: 42px; height: 42px; stroke-width: 1.7; }
+.find-id-intro h1 { margin: 0 0 12px; font-size: 28px; line-height: 1.3; letter-spacing: -0.04em; }
+.find-id-intro p { margin: 0; color: #70716a; font-size: 14px; line-height: 1.7; word-break: keep-all; }
+.find-id-fields { display: flex; flex-direction: column; gap: 18px; }
+.find-id-field { display: flex; flex-direction: column; gap: 8px; color: #292a25; font-size: 14px; font-weight: 700; }
+.find-id-required { color: #d59e00; }
+.find-id-field input { width: 100%; min-width: 0; height: 50px; padding: 0 14px; border: 1px solid #d8d9d4; border-radius: 9px; background: #fff; color: #24251f; font-size: 14px; font-weight: 400; }
+.find-id-field input::placeholder { color: #a1a29b; opacity: 1; }
+.find-id-field input:focus { border-color: #e2b400; outline: 2px solid #ffe589; outline-offset: 0; }
+.recovery-page .find-id-submit { display: block; width: 100%; min-height: 52px; margin-top: 28px; border: 0; border-radius: 9px; color: #24251f; background: #ffd43b; font-size: 15px; font-weight: 800; }
+.recovery-page .find-id-submit:hover { background: #f5c51e; }
+.recovery-page .login-message { margin: 12px 0 0; text-align: center; }
 @media (max-width: 480px) {
-  .find-id-phone {
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-  }
+  .login-page.recovery-page { justify-content: flex-start; gap: 24px; padding: 36px 16px; }
+  .recovery-page .find-id-phone { padding: 24px 22px 28px; }
+  .find-id-content { padding-top: 24px; }
+  .find-id-intro h1 { font-size: 25px; }
 }
-
-.find-id-header .brand-home-button { margin-right: 4px; }

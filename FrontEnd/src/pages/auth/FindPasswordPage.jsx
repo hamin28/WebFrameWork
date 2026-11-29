@@ -36,24 +36,22 @@ export default function FindPasswordPage({ onBack, onHome }) {
   }
 
   return (
-    <main className="login-page">
+    <main className="login-page recovery-page">
+      <BrandHomeButton onClick={onHome} />
       <section
         className="login-phone find-id-phone"
         aria-labelledby="find-password-title">
-        <div className="login-status" aria-hidden="true">
-          <span>9:41</span>
-          <span>▮▮▮ · ▰</span>
-        </div>
         <header className="find-id-header">
-          <BrandHomeButton onClick={onHome} />
+
           <button
             className="find-id-back"
             type="button"
             onClick={onBack}
             aria-label="로그인 화면으로 돌아가기">
             <FiArrowLeft aria-hidden="true" />
+            이전으로
           </button>
-          <h1 id="find-password-title">비밀번호 찾기</h1>
+
         </header>
         <div className="find-id-content">
           <div className="find-id-intro">
@@ -120,7 +118,7 @@ export default function FindPasswordPage({ onBack, onHome }) {
             </p>
           </form>
         </div>
-        <div className="login-home-indicator" aria-hidden="true" />
+
       </section>
     </main>
   );
