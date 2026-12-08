@@ -48,7 +48,9 @@ export default function App() {
   const [loginInfo, setLoginInfo] = useState(readStoredLoginInfo);
   const [screen, setScreen] = useState(() =>
     readStoredLoginInfo()
-      ? getSharedMeetingId() ? 'loadingShared' : 'home'
+      ? getSharedMeetingId()
+        ? 'loadingShared'
+        : 'home'
       : 'public',
   );
   const [publicAuthMode, setPublicAuthMode] = useState(() =>
@@ -95,7 +97,9 @@ export default function App() {
         clearSharedMeetingId();
       });
 
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [loginInfo?.token, sharedMeetingId]);
 
   const goHome = () => {
@@ -178,7 +182,11 @@ export default function App() {
   };
 
   if (screen === 'loadingShared') {
-    return <main role="status" style={{ padding: 32 }}>모임을 불러오는 중이에요…</main>;
+    return (
+      <main role="status" style={{ padding: 32 }}>
+        모임을 불러오는 중이에요…
+      </main>
+    );
   }
 
   if (screen === 'public') {
@@ -205,11 +213,27 @@ export default function App() {
 
   // 로그인 페이지로 돌아가는 함수
   if (screen === 'findId') {
-    return <FindIdPage onHome={goHome} onBack={() => { setPublicAuthMode('login'); setScreen('public'); }} />;
+    return (
+      <FindIdPage
+        onHome={goHome}
+        onBack={() => {
+          setPublicAuthMode('login');
+          setScreen('public');
+        }}
+      />
+    );
   }
 
   if (screen === 'findPassword') {
-    return <FindPasswordPage onHome={goHome} onBack={() => { setPublicAuthMode('login'); setScreen('public'); }} />;
+    return (
+      <FindPasswordPage
+        onHome={goHome}
+        onBack={() => {
+          setPublicAuthMode('login');
+          setScreen('public');
+        }}
+      />
+    );
   }
 
   if (screen === 'signup') {
@@ -236,7 +260,11 @@ export default function App() {
           }
           onLogout={() => {
             setLoginInfo(null);
-            try { sessionStorage.removeItem(LOGIN_STORAGE_KEY); } catch { /* unavailable */ }
+            try {
+              sessionStorage.removeItem(LOGIN_STORAGE_KEY);
+            } catch {
+              /* unavailable */
+            }
             if (getSharedMeetingId()) clearSharedMeetingId();
             setFavoriteMeetings([]);
             setFavoritesError('');
@@ -267,7 +295,11 @@ export default function App() {
             }
             onLogout={() => {
               setLoginInfo(null);
-              try { sessionStorage.removeItem(LOGIN_STORAGE_KEY); } catch { /* unavailable */ }
+              try {
+                sessionStorage.removeItem(LOGIN_STORAGE_KEY);
+              } catch {
+                /* unavailable */
+              }
               if (getSharedMeetingId()) clearSharedMeetingId();
               setFavoriteMeetings([]);
               setFavoritesError('');

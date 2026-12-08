@@ -77,10 +77,14 @@ export default function PublicHomePage({
             </button>
           ) : (
             <>
-              <button className="site-login" onClick={() => transitionAuth(onLogin)}>
+              <button
+                className="site-login"
+                onClick={() => transitionAuth(onLogin)}>
                 로그인
               </button>
-              <button className="site-signup" onClick={() => transitionAuth(onSignup)}>
+              <button
+                className="site-signup"
+                onClick={() => transitionAuth(onSignup)}>
                 시작하기
               </button>
             </>
@@ -88,7 +92,9 @@ export default function PublicHomePage({
         </div>
       </header>
 
-      <section className={`public-hero${authMode ? ' public-hero-auth' : ''}`} aria-labelledby="hero-heading">
+      <section
+        className={`public-hero${authMode ? ' public-hero-auth' : ''}`}
+        aria-labelledby="hero-heading">
         <div className="hero-visual">
           <MoijaIllustration />
         </div>

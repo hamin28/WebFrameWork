@@ -68,31 +68,33 @@ export default function AddressSearch({
 
     const geocoder = new window.kakao.maps.services.Geocoder();
     geocoder.addressSearch(query, (data, status) => {
-      const addresses = status === window.kakao.maps.services.Status.OK
-        ? data.map((item) => ({
-            key: `address-${item.address_name}-${item.x}-${item.y}`,
-            kind: 'address',
-            title: item.road_address?.address_name || item.address_name,
-            address: item.address_name,
-            latitude: Number(item.y),
-            longitude: Number(item.x),
-          }))
-        : [];
+      const addresses =
+        status === window.kakao.maps.services.Status.OK
+          ? data.map((item) => ({
+              key: `address-${item.address_name}-${item.x}-${item.y}`,
+              kind: 'address',
+              title: item.road_address?.address_name || item.address_name,
+              address: item.address_name,
+              latitude: Number(item.y),
+              longitude: Number(item.x),
+            }))
+          : [];
       finishSearch(addresses, status);
     });
 
     const places = new window.kakao.maps.services.Places();
     places.keywordSearch(query, (data, status) => {
-      const placeResults = status === window.kakao.maps.services.Status.OK
-        ? data.map((item) => ({
-            key: `place-${item.id}`,
-            kind: 'place',
-            title: item.place_name,
-            address: item.road_address_name || item.address_name,
-            latitude: Number(item.y),
-            longitude: Number(item.x),
-          }))
-        : [];
+      const placeResults =
+        status === window.kakao.maps.services.Status.OK
+          ? data.map((item) => ({
+              key: `place-${item.id}`,
+              kind: 'place',
+              title: item.place_name,
+              address: item.road_address_name || item.address_name,
+              latitude: Number(item.y),
+              longitude: Number(item.x),
+            }))
+          : [];
       finishSearch(placeResults, status);
     });
   };
@@ -140,7 +142,8 @@ export default function AddressSearch({
         </form>
 
         <p className="address-search-hint">
-          도로명 주소나 장소 이름으로 검색할 수 있어요. 선택하면 내 위치로 저장해요.
+          도로명 주소나 장소 이름으로 검색할 수 있어요. 선택하면 내 위치로
+          저장해요.
         </p>
 
         <div className="address-search-results" aria-live="polite">
@@ -151,22 +154,22 @@ export default function AddressSearch({
             </p>
           )}
           {results.map((result) => (
-              <button
-                type="button"
-                key={result.key}
-                className="address-search-result"
-                onClick={() => selectAddress(result)}
-                disabled={saving}>
-                <span className="address-search-result-icon">
-                  <FiMapPin aria-hidden="true" />
-                </span>
-                <span className="address-search-result-text">
-                  <strong>{result.title}</strong>
-                  {result.address && result.address !== result.title && (
-                    <span>{result.address}</span>
-                  )}
-                </span>
-              </button>
+            <button
+              type="button"
+              key={result.key}
+              className="address-search-result"
+              onClick={() => selectAddress(result)}
+              disabled={saving}>
+              <span className="address-search-result-icon">
+                <FiMapPin aria-hidden="true" />
+              </span>
+              <span className="address-search-result-text">
+                <strong>{result.title}</strong>
+                {result.address && result.address !== result.title && (
+                  <span>{result.address}</span>
+                )}
+              </span>
+            </button>
           ))}
           {saving && (
             <p className="address-search-message">주소를 저장하고 있어요…</p>

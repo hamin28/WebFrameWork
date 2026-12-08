@@ -42,7 +42,6 @@ export default function FindPasswordPage({ onBack, onHome }) {
         className="login-phone find-id-phone"
         aria-labelledby="find-password-title">
         <header className="find-id-header">
-
           <button
             className="find-id-back"
             type="button"
@@ -51,7 +50,6 @@ export default function FindPasswordPage({ onBack, onHome }) {
             <FiArrowLeft aria-hidden="true" />
             이전으로
           </button>
-
         </header>
         <div className="find-id-content">
           <div className="find-id-intro">
@@ -118,7 +116,6 @@ export default function FindPasswordPage({ onBack, onHome }) {
             </p>
           </form>
         </div>
-
       </section>
     </main>
   );

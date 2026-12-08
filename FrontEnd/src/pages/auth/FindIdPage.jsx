@@ -37,7 +37,6 @@ export default function FindIdPage({ onBack, onHome }) {
         className="login-phone find-id-phone"
         aria-labelledby="find-id-title">
         <header className="find-id-header">
-
           {/* 기존 화면으로 돌아가는 버튼 */}
           <button
             className="find-id-back"
@@ -48,7 +47,6 @@ export default function FindIdPage({ onBack, onHome }) {
             <FiArrowLeft aria-hidden="true" />
             이전으로
           </button>
-
         </header>
         <div className="find-id-content">
           <div className="find-id-intro">
@@ -101,7 +99,6 @@ export default function FindIdPage({ onBack, onHome }) {
             </p>
           </form>
         </div>
-
       </section>
     </main>
   );

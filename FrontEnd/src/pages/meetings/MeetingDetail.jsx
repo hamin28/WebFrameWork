@@ -74,7 +74,9 @@ export default function MeetingDetail({
     : participationSubmitting || confirmationSubmitting
       ? '처리 중'
       : participation.host
-        ? participation.confirmed ? '공지 확인' : '모임 확정'
+        ? participation.confirmed
+          ? '공지 확인'
+          : '모임 확정'
         : participation.joined
           ? '참가 취소'
           : participation.confirmed || participation.full
@@ -125,46 +127,97 @@ export default function MeetingDetail({
 
   const handleParticipation = async () => {
     if (!meeting?.id || !token || participationSubmitting) return;
-    if (!participation.joined && (participation.host || participation.full || participation.confirmed)) return;
+    if (
+      !participation.joined &&
+      (participation.host || participation.full || participation.confirmed)
+    )
+      return;
     setParticipationSubmitting(true);
     try {
-      const result = participation.joined ? await leaveMeeting(token, meeting.id) : await joinMeeting(token, meeting.id);
+      const result = participation.joined
+        ? await leaveMeeting(token, meeting.id)
+        : await joinMeeting(token, meeting.id);
       let updatedParticipation = result;
       try {
         const latestMeeting = await getMeetingById(meeting.id);
-        updatedParticipation = { ...result, currentMembers: latestMeeting.currentMembers ?? result.currentMembers, maxMembers: latestMeeting.maxMembers ?? result.maxMembers, confirmed: latestMeeting.confirmed ?? result.confirmed, announcement: latestMeeting.announcement ?? result.announcement };
-      } catch { /* Keep the participation response if refreshing the meeting fails. */ }
+        updatedParticipation = {
+          ...result,
+          currentMembers: latestMeeting.currentMembers ?? result.currentMembers,
+          maxMembers: latestMeeting.maxMembers ?? result.maxMembers,
+          confirmed: latestMeeting.confirmed ?? result.confirmed,
+          announcement: latestMeeting.announcement ?? result.announcement,
+        };
+      } catch {
+        /* Keep the participation response if refreshing the meeting fails. */
+      }
       setParticipation((current) => ({ ...current, ...updatedParticipation }));
-      onMeetingUpdate?.(meeting.id, { currentMembers: updatedParticipation.currentMembers, maxMembers: updatedParticipation.maxMembers, confirmed: updatedParticipation.confirmed, announcement: updatedParticipation.announcement });
-      setNotice(updatedParticipation.joined ? '참가 신청이 완료됐어요.' : '참가 신청을 취소했어요.');
+      onMeetingUpdate?.(meeting.id, {
+        currentMembers: updatedParticipation.currentMembers,
+        maxMembers: updatedParticipation.maxMembers,
+        confirmed: updatedParticipation.confirmed,
+        announcement: updatedParticipation.announcement,
+      });
+      setNotice(
+        updatedParticipation.joined
+          ? '참가 신청이 완료됐어요.'
+          : '참가 신청을 취소했어요.',
+      );
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : '참가 요청을 처리하지 못했어요.');
-    } finally { setParticipationSubmitting(false); }
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : '참가 요청을 처리하지 못했어요.',
+      );
+    } finally {
+      setParticipationSubmitting(false);
+    }
   };
 
   const handlePrimaryAction = () => {
     if (participation.host) {
       if (participation.confirmed) setAnnouncementModalOpen(true);
-      else { setAnnouncementDraft(''); setConfirmModalOpen(true); }
+      else {
+        setAnnouncementDraft('');
+        setConfirmModalOpen(true);
+      }
       return;
     }
-    if (participation.confirmed && participation.joined) setAnnouncementModalOpen(true);
+    if (participation.confirmed && participation.joined)
+      setAnnouncementModalOpen(true);
     else handleParticipation();
   };
 
   const handleConfirmMeeting = async (event) => {
     event.preventDefault();
-    if (!meeting?.id || !token || !announcementDraft.trim() || confirmationSubmitting) return;
+    if (
+      !meeting?.id ||
+      !token ||
+      !announcementDraft.trim() ||
+      confirmationSubmitting
+    )
+      return;
     setConfirmationSubmitting(true);
     try {
-      const result = await confirmMeeting(token, meeting.id, announcementDraft.trim());
-      const updates = { confirmed: true, announcement: result.announcement ?? announcementDraft.trim() };
+      const result = await confirmMeeting(
+        token,
+        meeting.id,
+        announcementDraft.trim(),
+      );
+      const updates = {
+        confirmed: true,
+        announcement: result.announcement ?? announcementDraft.trim(),
+      };
       setParticipation((current) => ({ ...current, ...updates }));
       onMeetingUpdate?.(meeting.id, updates);
       setConfirmModalOpen(false);
       setNotice('모임이 확정되고 공지가 등록됐어요.');
-    } catch (error) { setNotice(error instanceof Error ? error.message : '모임 확정에 실패했어요.'); }
-    finally { setConfirmationSubmitting(false); }
+    } catch (error) {
+      setNotice(
+        error instanceof Error ? error.message : '모임 확정에 실패했어요.',
+      );
+    } finally {
+      setConfirmationSubmitting(false);
+    }
   };
 
   const handleDeleteMeeting = async () => {
@@ -175,7 +228,9 @@ export default function MeetingDetail({
       setDeleteModalOpen(false);
       onMeetingDeleted?.(meeting.id);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : '모임을 삭제하지 못했어요.');
+      setNotice(
+        error instanceof Error ? error.message : '모임을 삭제하지 못했어요.',
+      );
     } finally {
       setDeleting(false);
     }
@@ -224,182 +279,328 @@ export default function MeetingDetail({
         }
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget && !confirmModalOpen && !announcementModalOpen && !deleteModalOpen) onBack();
+        if (
+          event.target === event.currentTarget &&
+          !confirmModalOpen &&
+          !announcementModalOpen &&
+          !deleteModalOpen
+        )
+          onBack();
       }}>
-    <div className="meeting-detail-page">
-      <header className="meeting-detail-header">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="모임 목록으로 돌아가기">
-          <DetailIcon name="back" />
-        </button>
-        <h1>모임 상세</h1>
-        {meeting && participation.host && (
+      <div className="meeting-detail-page">
+        <header className="meeting-detail-header">
           <button
             type="button"
-            className="meeting-detail-delete"
-            aria-label="모임 삭제"
-            onClick={() => setDeleteModalOpen(true)}>
-            <DetailIcon name="trash" />
+            onClick={onBack}
+            aria-label="모임 목록으로 돌아가기">
+            <DetailIcon name="back" />
           </button>
-        )}
-        {meeting && (
-          <button
-            type="button"
-            className="meeting-detail-share"
-            aria-label="모임 링크 공유"
-            onClick={shareMeeting}>
-            <DetailIcon name="share" />
-          </button>
-        )}
-        {meeting && (
-          <button
-            type="button"
-            className={`meeting-detail-favorite${isFavorite ? ' is-active' : ''}`}
-            aria-label="모임 찜하기"
-            aria-pressed={isFavorite}
-            onClick={async () => {
-              try {
-                await onToggleFavorite?.();
-                setNotice(
-                  isFavorite
-                    ? '찜 목록에서 삭제했어요.'
-                    : '찜 목록에 저장했어요.',
-                );
-              } catch {
-                setNotice('찜 상태를 저장하지 못했어요. 다시 시도해 주세요.');
-              }
-            }}>
-            <DetailIcon name="heart" />
-          </button>
-        )}
-      </header>
-      {!meeting ? (
-        <main className="meeting-detail-empty">
-          모임 정보가 없습니다. 목록으로 돌아가 모임을 선택해 주세요.
-        </main>
-      ) : (
-        <>
-          <main className="meeting-detail-main">
-            <section className="meeting-detail-visual" aria-label="모임 사진">
-              <div className={`meeting-detail-cover${(meeting.imageUrls?.[0] || meeting.representativeImageUrl) ? ' has-image' : ''}`}>
-                {(meeting.imageUrls?.[0] || meeting.representativeImageUrl)
-                  ? <img src={getMeetingImageUrl(meeting.imageUrls?.[0] || meeting.representativeImageUrl)} alt={`${meeting.title} 대표 사진`} />
-                  : <><DetailIcon name="image" /><span>모임 대표 이미지</span></>}
-                <div className="meeting-detail-cover-badges">
-                  <span className="meeting-detail-category">{meeting.category ?? '카테고리 미정'}</span>
-                  <span className={`meeting-detail-status${participation.confirmed || participation.full ? ' is-closed' : ''}`}>
-                    {participation.confirmed || participation.full ? '모집 마감' : meeting.status ?? '모집 중'}
-                  </span>
-                </div>
-              </div>
-              {meeting.imageUrls?.length > 1 && (
-                <div className="meeting-detail-gallery" aria-label="모임 추가 이미지">
-                  {meeting.imageUrls.slice(1).map((imageUrl, index) => (
-                    <img key={imageUrl} src={getMeetingImageUrl(imageUrl)} alt={`모임 사진 ${index + 2}`} />
-                  ))}
-                </div>
-              )}
-            </section>
-            <div className="meeting-detail-content">
-              <p className="meeting-detail-eyebrow">함께할 사람을 찾고 있어요</p>
-              <h2>{meeting.title}</h2>
-              <dl className="meeting-detail-facts">
-                <div>
-                  <dt><DetailIcon name="pin" /><span>장소</span></dt>
-                  <dd>{meeting.placeName ?? meeting.place ?? '장소 미정'}{hasDistance && <small>{distance.toFixed(1)}km</small>}</dd>
-                </div>
-                <div>
-                  <dt><DetailIcon name="clock" /><span>일정</span></dt>
-                  <dd>{startsAt ? String(startsAt).replace('T', ' ').slice(0, 16) : '일정 미정'}</dd>
-                </div>
-                <div>
-                  <dt><DetailIcon name="people" /><span>참여 인원</span></dt>
-                  <dd>{participation.currentMembers ?? meeting.currentMembers ?? 0}<span className="meeting-detail-member-divider">/</span>{participation.maxMembers || meeting.maxMembers || '-'}명</dd>
-                </div>
-              </dl>
-              <section className="meeting-detail-description" aria-labelledby="meeting-description-title">
-                <h3 id="meeting-description-title">모임 소개</h3>
-                <p>{meeting.description?.trim() || '아직 등록된 모임 소개가 없어요.'}</p>
-              </section>
-              {participation.confirmed && (
-                <section className="meeting-detail-announcement" aria-label="모임 공지">
-                  <span>모임 공지</span>
-                  <p>{participation.announcement || meeting.announcement || '등록된 공지가 없습니다.'}</p>
-                </section>
-              )}
-            </div>
+          <h1>모임 상세</h1>
+          {meeting && participation.host && (
+            <button
+              type="button"
+              className="meeting-detail-delete"
+              aria-label="모임 삭제"
+              onClick={() => setDeleteModalOpen(true)}>
+              <DetailIcon name="trash" />
+            </button>
+          )}
+          {meeting && (
+            <button
+              type="button"
+              className="meeting-detail-share"
+              aria-label="모임 링크 공유"
+              onClick={shareMeeting}>
+              <DetailIcon name="share" />
+            </button>
+          )}
+          {meeting && (
+            <button
+              type="button"
+              className={`meeting-detail-favorite${isFavorite ? ' is-active' : ''}`}
+              aria-label="모임 찜하기"
+              aria-pressed={isFavorite}
+              onClick={async () => {
+                try {
+                  await onToggleFavorite?.();
+                  setNotice(
+                    isFavorite
+                      ? '찜 목록에서 삭제했어요.'
+                      : '찜 목록에 저장했어요.',
+                  );
+                } catch {
+                  setNotice('찜 상태를 저장하지 못했어요. 다시 시도해 주세요.');
+                }
+              }}>
+              <DetailIcon name="heart" />
+            </button>
+          )}
+        </header>
+        {!meeting ? (
+          <main className="meeting-detail-empty">
+            모임 정보가 없습니다. 목록으로 돌아가 모임을 선택해 주세요.
           </main>
-          <footer className="meeting-detail-actions">
-            {showConfirmedParticipantActions ? (
-              <div className="meeting-detail-actions-split">
-                <button type="button" className="announcement-button" onClick={() => setAnnouncementModalOpen(true)}>공지 확인</button>
-                <button type="button" className="cancel-button" disabled={participationSubmitting} onClick={handleParticipation}>취소</button>
-              </div>
-            ) : (
-              <button type="button" disabled={participationLoading || participationSubmitting || confirmationSubmitting || (!participation.host && !participation.joined && (participation.full || participation.confirmed))} onClick={handlePrimaryAction}>{participationButtonLabel}</button>
-            )}
-            <p role="status">{notice || `${participation.currentMembers ?? meeting.currentMembers ?? 0} / ${participation.maxMembers || meeting.maxMembers || '-'}명 참여 중`}</p>
-          </footer>
-          {confirmModalOpen && (
-            <div className="meeting-modal-backdrop" onClick={() => !confirmationSubmitting && setConfirmModalOpen(false)}>
-              <section className="meeting-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-meeting-title" onClick={(event) => event.stopPropagation()}>
-                <h2 id="confirm-meeting-title">모임 확정 및 공지 작성</h2>
-                <p>확정하면 새 참가 신청이 마감돼요. 참가 중인 사용자는 취소할 수 있어요.</p>
-                <form onSubmit={handleConfirmMeeting}>
-                  <textarea value={announcementDraft} onChange={(event) => setAnnouncementDraft(event.target.value)} maxLength={1000} placeholder="참가자에게 전달할 공지를 작성해 주세요." required />
-                  <div className="meeting-modal-actions">
-                    <button type="button" className="meeting-modal-secondary" disabled={confirmationSubmitting} onClick={() => setConfirmModalOpen(false)}>취소</button>
-                    <button type="submit" className="meeting-modal-primary" disabled={!announcementDraft.trim() || confirmationSubmitting}>{confirmationSubmitting ? '저장 중' : '확정하고 공지 저장'}</button>
+        ) : (
+          <>
+            <main className="meeting-detail-main">
+              <section className="meeting-detail-visual" aria-label="모임 사진">
+                <div
+                  className={`meeting-detail-cover${meeting.imageUrls?.[0] || meeting.representativeImageUrl ? ' has-image' : ''}`}>
+                  {meeting.imageUrls?.[0] || meeting.representativeImageUrl ? (
+                    <img
+                      src={getMeetingImageUrl(
+                        meeting.imageUrls?.[0] ||
+                          meeting.representativeImageUrl,
+                      )}
+                      alt={`${meeting.title} 대표 사진`}
+                    />
+                  ) : (
+                    <>
+                      <DetailIcon name="image" />
+                      <span>모임 대표 이미지</span>
+                    </>
+                  )}
+                  <div className="meeting-detail-cover-badges">
+                    <span className="meeting-detail-category">
+                      {meeting.category ?? '카테고리 미정'}
+                    </span>
+                    <span
+                      className={`meeting-detail-status${participation.confirmed || participation.full ? ' is-closed' : ''}`}>
+                      {participation.confirmed || participation.full
+                        ? '모집 마감'
+                        : (meeting.status ?? '모집 중')}
+                    </span>
                   </div>
-                </form>
+                </div>
+                {meeting.imageUrls?.length > 1 && (
+                  <div
+                    className="meeting-detail-gallery"
+                    aria-label="모임 추가 이미지">
+                    {meeting.imageUrls.slice(1).map((imageUrl, index) => (
+                      <img
+                        key={imageUrl}
+                        src={getMeetingImageUrl(imageUrl)}
+                        alt={`모임 사진 ${index + 2}`}
+                      />
+                    ))}
+                  </div>
+                )}
               </section>
-            </div>
-          )}
-          {announcementModalOpen && (
-            <div className="meeting-modal-backdrop" onClick={() => setAnnouncementModalOpen(false)}>
-              <section className="meeting-modal announcement-modal" role="dialog" aria-modal="true" aria-labelledby="meeting-announcement-title" onClick={(event) => event.stopPropagation()}>
-                <h2 id="meeting-announcement-title">모임 공지</h2>
-                <p className="meeting-announcement-text">{participation.announcement || meeting.announcement || '등록된 공지가 없습니다.'}</p>
-                <div className="meeting-modal-actions"><button type="button" className="meeting-modal-primary" onClick={() => setAnnouncementModalOpen(false)}>닫기</button></div>
-              </section>
-            </div>
-          )}
-          {deleteModalOpen && (
-            <div
-              className="meeting-modal-backdrop"
-              onClick={() => !deleting && setDeleteModalOpen(false)}>
-              <section
-                className="meeting-modal"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="delete-meeting-title"
-                onClick={(event) => event.stopPropagation()}>
-                <h2 id="delete-meeting-title">모임을 삭제할까요?</h2>
-                <p>모임과 참가 정보, 찜 목록이 삭제되고 등록한 사진 파일도 정리돼요. 삭제한 모임은 복구할 수 없어요.</p>
-                <div className="meeting-modal-actions">
+              <div className="meeting-detail-content">
+                <p className="meeting-detail-eyebrow">
+                  함께할 사람을 찾고 있어요
+                </p>
+                <h2>{meeting.title}</h2>
+                <dl className="meeting-detail-facts">
+                  <div>
+                    <dt>
+                      <DetailIcon name="pin" />
+                      <span>장소</span>
+                    </dt>
+                    <dd>
+                      {meeting.placeName ?? meeting.place ?? '장소 미정'}
+                      {hasDistance && <small>{distance.toFixed(1)}km</small>}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>
+                      <DetailIcon name="clock" />
+                      <span>일정</span>
+                    </dt>
+                    <dd>
+                      {startsAt
+                        ? String(startsAt).replace('T', ' ').slice(0, 16)
+                        : '일정 미정'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>
+                      <DetailIcon name="people" />
+                      <span>참여 인원</span>
+                    </dt>
+                    <dd>
+                      {participation.currentMembers ??
+                        meeting.currentMembers ??
+                        0}
+                      <span className="meeting-detail-member-divider">/</span>
+                      {participation.maxMembers || meeting.maxMembers || '-'}명
+                    </dd>
+                  </div>
+                </dl>
+                <section
+                  className="meeting-detail-description"
+                  aria-labelledby="meeting-description-title">
+                  <h3 id="meeting-description-title">모임 소개</h3>
+                  <p>
+                    {meeting.description?.trim() ||
+                      '아직 등록된 모임 소개가 없어요.'}
+                  </p>
+                </section>
+                {participation.confirmed && (
+                  <section
+                    className="meeting-detail-announcement"
+                    aria-label="모임 공지">
+                    <span>모임 공지</span>
+                    <p>
+                      {participation.announcement ||
+                        meeting.announcement ||
+                        '등록된 공지가 없습니다.'}
+                    </p>
+                  </section>
+                )}
+              </div>
+            </main>
+            <footer className="meeting-detail-actions">
+              {showConfirmedParticipantActions ? (
+                <div className="meeting-detail-actions-split">
                   <button
                     type="button"
-                    className="meeting-modal-secondary"
-                    disabled={deleting}
-                    onClick={() => setDeleteModalOpen(false)}>
-                    돌아가기
+                    className="announcement-button"
+                    onClick={() => setAnnouncementModalOpen(true)}>
+                    공지 확인
                   </button>
                   <button
                     type="button"
-                    className="meeting-modal-danger"
-                    disabled={deleting}
-                    onClick={handleDeleteMeeting}>
-                    {deleting ? '삭제 중' : '모임 삭제'}
+                    className="cancel-button"
+                    disabled={participationSubmitting}
+                    onClick={handleParticipation}>
+                    취소
                   </button>
                 </div>
-              </section>
-            </div>
-          )}
-        </>
-      )}
-    </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={
+                    participationLoading ||
+                    participationSubmitting ||
+                    confirmationSubmitting ||
+                    (!participation.host &&
+                      !participation.joined &&
+                      (participation.full || participation.confirmed))
+                  }
+                  onClick={handlePrimaryAction}>
+                  {participationButtonLabel}
+                </button>
+              )}
+              <p role="status">
+                {notice ||
+                  `${participation.currentMembers ?? meeting.currentMembers ?? 0} / ${participation.maxMembers || meeting.maxMembers || '-'}명 참여 중`}
+              </p>
+            </footer>
+            {confirmModalOpen && (
+              <div
+                className="meeting-modal-backdrop"
+                onClick={() =>
+                  !confirmationSubmitting && setConfirmModalOpen(false)
+                }>
+                <section
+                  className="meeting-modal"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="confirm-meeting-title"
+                  onClick={(event) => event.stopPropagation()}>
+                  <h2 id="confirm-meeting-title">모임 확정 및 공지 작성</h2>
+                  <p>
+                    확정하면 새 참가 신청이 마감돼요. 참가 중인 사용자는 취소할
+                    수 있어요.
+                  </p>
+                  <form onSubmit={handleConfirmMeeting}>
+                    <textarea
+                      value={announcementDraft}
+                      onChange={(event) =>
+                        setAnnouncementDraft(event.target.value)
+                      }
+                      maxLength={1000}
+                      placeholder="참가자에게 전달할 공지를 작성해 주세요."
+                      required
+                    />
+                    <div className="meeting-modal-actions">
+                      <button
+                        type="button"
+                        className="meeting-modal-secondary"
+                        disabled={confirmationSubmitting}
+                        onClick={() => setConfirmModalOpen(false)}>
+                        취소
+                      </button>
+                      <button
+                        type="submit"
+                        className="meeting-modal-primary"
+                        disabled={
+                          !announcementDraft.trim() || confirmationSubmitting
+                        }>
+                        {confirmationSubmitting
+                          ? '저장 중'
+                          : '확정하고 공지 저장'}
+                      </button>
+                    </div>
+                  </form>
+                </section>
+              </div>
+            )}
+            {announcementModalOpen && (
+              <div
+                className="meeting-modal-backdrop"
+                onClick={() => setAnnouncementModalOpen(false)}>
+                <section
+                  className="meeting-modal announcement-modal"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="meeting-announcement-title"
+                  onClick={(event) => event.stopPropagation()}>
+                  <h2 id="meeting-announcement-title">모임 공지</h2>
+                  <p className="meeting-announcement-text">
+                    {participation.announcement ||
+                      meeting.announcement ||
+                      '등록된 공지가 없습니다.'}
+                  </p>
+                  <div className="meeting-modal-actions">
+                    <button
+                      type="button"
+                      className="meeting-modal-primary"
+                      onClick={() => setAnnouncementModalOpen(false)}>
+                      닫기
+                    </button>
+                  </div>
+                </section>
+              </div>
+            )}
+            {deleteModalOpen && (
+              <div
+                className="meeting-modal-backdrop"
+                onClick={() => !deleting && setDeleteModalOpen(false)}>
+                <section
+                  className="meeting-modal"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="delete-meeting-title"
+                  onClick={(event) => event.stopPropagation()}>
+                  <h2 id="delete-meeting-title">모임을 삭제할까요?</h2>
+                  <p>
+                    모임과 참가 정보, 찜 목록이 삭제되고 등록한 사진 파일도
+                    정리돼요. 삭제한 모임은 복구할 수 없어요.
+                  </p>
+                  <div className="meeting-modal-actions">
+                    <button
+                      type="button"
+                      className="meeting-modal-secondary"
+                      disabled={deleting}
+                      onClick={() => setDeleteModalOpen(false)}>
+                      돌아가기
+                    </button>
+                    <button
+                      type="button"
+                      className="meeting-modal-danger"
+                      disabled={deleting}
+                      onClick={handleDeleteMeeting}>
+                      {deleting ? '삭제 중' : '모임 삭제'}
+                    </button>
+                  </div>
+                </section>
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </dialog>,
     document.body,
   );

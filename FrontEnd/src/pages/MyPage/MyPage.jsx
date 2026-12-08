@@ -1,14 +1,36 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FiCalendar, FiChevronRight, FiImage, FiMapPin, FiUsers, FiUser, FiX } from 'react-icons/fi';
+import {
+  FiCalendar,
+  FiChevronRight,
+  FiImage,
+  FiMapPin,
+  FiUsers,
+  FiUser,
+  FiX,
+} from 'react-icons/fi';
 import { getMyProfile, updateMyProfile } from '../../api/members.js';
-import { getMyMeetings, getJoinedMeetings, getMeetingImageUrl } from '../../api/meetings.js';
+import {
+  getMyMeetings,
+  getJoinedMeetings,
+  getMeetingImageUrl,
+} from '../../api/meetings.js';
 import BrandHomeButton from '../../components/layout/BrandHomeButton.jsx';
 import './MyPage.css';
 
 function MyPageIcon({ name, className = '' }) {
-  const icons = { user: FiUser, pin: FiMapPin, people: FiUsers, image: FiImage, arrow: FiChevronRight, close: FiX, calendar: FiCalendar };
+  const icons = {
+    user: FiUser,
+    pin: FiMapPin,
+    people: FiUsers,
+    image: FiImage,
+    arrow: FiChevronRight,
+    close: FiX,
+    calendar: FiCalendar,
+  };
   const IconComponent = icons[name];
-  return IconComponent ? <IconComponent className={className} aria-hidden="true" /> : null;
+  return IconComponent ? (
+    <IconComponent className={className} aria-hidden="true" />
+  ) : null;
 }
 
 function MeetingCard({ meeting, status, onClick }) {
@@ -28,9 +50,17 @@ function MeetingCard({ meeting, status, onClick }) {
       </div>
       <div className="mypage-meeting-card-body">
         <span className="mypage-meeting-image" aria-hidden="true">
-          {meeting.imageUrls?.[0] || meeting.representativeImageUrl
-            ? <img src={getMeetingImageUrl(meeting.imageUrls?.[0] || meeting.representativeImageUrl)} alt="" loading="lazy" />
-            : <MyPageIcon name="image" />}
+          {meeting.imageUrls?.[0] || meeting.representativeImageUrl ? (
+            <img
+              src={getMeetingImageUrl(
+                meeting.imageUrls?.[0] || meeting.representativeImageUrl,
+              )}
+              alt=""
+              loading="lazy"
+            />
+          ) : (
+            <MyPageIcon name="image" />
+          )}
         </span>
         <span className="mypage-meeting-info">
           <span className="mypage-meeting-category">
@@ -137,9 +167,16 @@ export default function MyPage({
         if (active) setJoinedMeetings(Array.isArray(data) ? data : []);
       })
       .catch((error) => {
-        if (active) showNotice(error instanceof Error ? error.message : '참여 중인 모임을 불러오지 못했어요.');
+        if (active)
+          showNotice(
+            error instanceof Error
+              ? error.message
+              : '참여 중인 모임을 불러오지 못했어요.',
+          );
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [token, showNotice]);
 
   useEffect(() => {
@@ -235,7 +272,7 @@ export default function MyPage({
             ))}
           </nav>
           {pageTab === 'profile' ? (
-          <div className="mypage-profile-body">
+            <div className="mypage-profile-body">
               <div className="mypage-profile-summary">
                 <div className="mypage-avatar" aria-hidden="true">
                   <MyPageIcon name="user" />
@@ -320,82 +357,82 @@ export default function MyPage({
                   <span>찜한 모임</span>
                 </button>
               </div>
-          </div>
-        ) : (
-          <div className="mypage-meetings-layout">
-            <section className="mypage-meeting-summary">
-              <div>
-                <strong>{joinedMeetings.length}</strong>
-                <span>참여한 모임</span>
-              </div>
-              <div>
-                <strong>{hostedMeetings.length}</strong>
-                <span>내가 만든 모임</span>
-              </div>
-            </section>
-            <div
-              className="mypage-activity-tabs"
-              role="tablist"
-              aria-label="모임 분류">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activity === 'joined'}
-                className={activity === 'joined' ? 'is-active' : ''}
-                onClick={() => setActivity('joined')}>
-                참여 예정
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activity === 'hosted'}
-                className={activity === 'hosted' ? 'is-active' : ''}
-                onClick={() => setActivity('hosted')}>
-                내가 만든 모임
-              </button>
             </div>
-            <section className="mypage-meetings-section">
-              <div className="mypage-section-heading">
+          ) : (
+            <div className="mypage-meetings-layout">
+              <section className="mypage-meeting-summary">
                 <div>
-                  <h2>
-                    {activity === 'joined'
-                      ? '참여 예정 모임'
-                      : '내가 만든 모임'}
-                  </h2>
-                  <p>{meetings.length}개의 모임</p>
+                  <strong>{joinedMeetings.length}</strong>
+                  <span>참여한 모임</span>
                 </div>
+                <div>
+                  <strong>{hostedMeetings.length}</strong>
+                  <span>내가 만든 모임</span>
+                </div>
+              </section>
+              <div
+                className="mypage-activity-tabs"
+                role="tablist"
+                aria-label="모임 분류">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activity === 'joined'}
+                  className={activity === 'joined' ? 'is-active' : ''}
+                  onClick={() => setActivity('joined')}>
+                  참여 예정
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activity === 'hosted'}
+                  className={activity === 'hosted' ? 'is-active' : ''}
+                  onClick={() => setActivity('hosted')}>
+                  내가 만든 모임
+                </button>
               </div>
-              {meetings.length > 0 ? (
-                <div className="mypage-meeting-list">
-                  {meetings.map((meeting) => (
-                    <MeetingCard
-                      key={meeting.id ?? meeting.title}
-                      meeting={meeting}
-                      status={
-                        activity === 'joined'
-                          ? (meeting.status ?? '참여 확정')
-                          : (meeting.status ?? '모집 중')
-                      }
-                      // 클릭 이벤트 추가
-                      onClick={() => onMeetingSelect?.(meeting)}
-                    />
-                  ))}
+              <section className="mypage-meetings-section">
+                <div className="mypage-section-heading">
+                  <div>
+                    <h2>
+                      {activity === 'joined'
+                        ? '참여 예정 모임'
+                        : '내가 만든 모임'}
+                    </h2>
+                    <p>{meetings.length}개의 모임</p>
+                  </div>
                 </div>
-              ) : (
-                <div className="mypage-empty-state">
-                  <span>
-                    <MyPageIcon name="calendar" />
-                  </span>
-                  <strong>
-                    {activity === 'joined'
-                      ? '참여 중인 모임이 없어요'
-                      : '만든 모임이 없어요'}
-                  </strong>
-                  <p>새로운 모임을 찾아 함께해보세요.</p>
-                </div>
-              )}
-            </section>
-          </div>
+                {meetings.length > 0 ? (
+                  <div className="mypage-meeting-list">
+                    {meetings.map((meeting) => (
+                      <MeetingCard
+                        key={meeting.id ?? meeting.title}
+                        meeting={meeting}
+                        status={
+                          activity === 'joined'
+                            ? (meeting.status ?? '참여 확정')
+                            : (meeting.status ?? '모집 중')
+                        }
+                        // 클릭 이벤트 추가
+                        onClick={() => onMeetingSelect?.(meeting)}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mypage-empty-state">
+                    <span>
+                      <MyPageIcon name="calendar" />
+                    </span>
+                    <strong>
+                      {activity === 'joined'
+                        ? '참여 중인 모임이 없어요'
+                        : '만든 모임이 없어요'}
+                    </strong>
+                    <p>새로운 모임을 찾아 함께해보세요.</p>
+                  </div>
+                )}
+              </section>
+            </div>
           )}
         </section>
       </main>
@@ -403,15 +440,22 @@ export default function MyPage({
       <footer className="mypage-footer">
         <div className="mypage-footer-inner">
           <nav className="mypage-footer-links" aria-label="고객 지원 및 정책">
-            <button type="button" onClick={() => showNotice('고객센터는 준비 중이에요.')}>
+            <button
+              type="button"
+              onClick={() => showNotice('고객센터는 준비 중이에요.')}>
               고객센터
             </button>
             <span aria-hidden="true" />
-            <button type="button" onClick={() => showNotice('약관 및 정책은 준비 중이에요.')}>
+            <button
+              type="button"
+              onClick={() => showNotice('약관 및 정책은 준비 중이에요.')}>
               약관 및 정책
             </button>
           </nav>
-          <button type="button" className="mypage-footer-logout" onClick={onLogout}>
+          <button
+            type="button"
+            className="mypage-footer-logout"
+            onClick={onLogout}>
             로그아웃
           </button>
         </div>

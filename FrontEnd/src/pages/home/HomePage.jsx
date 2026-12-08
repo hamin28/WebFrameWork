@@ -104,7 +104,9 @@ function storeMapViewport(token, viewport) {
       JSON.stringify({
         latitude: viewport.latitude,
         longitude: viewport.longitude,
-        level: Number.isFinite(Number(viewport.level)) ? Number(viewport.level) : 3,
+        level: Number.isFinite(Number(viewport.level))
+          ? Number(viewport.level)
+          : 3,
       }),
     );
   } catch {
@@ -157,8 +159,16 @@ function MeetingCard({ meeting, selected, onSelect }) {
       onClick={onSelect}>
       <span className="home-meeting-image" aria-hidden="true">
         {meeting.imageUrls?.[0] || meeting.representativeImageUrl ? (
-          <img src={getMeetingImageUrl(meeting.imageUrls?.[0] || meeting.representativeImageUrl)} alt="" loading="lazy" />
-        ) : <FiImage aria-hidden="true" />}
+          <img
+            src={getMeetingImageUrl(
+              meeting.imageUrls?.[0] || meeting.representativeImageUrl,
+            )}
+            alt=""
+            loading="lazy"
+          />
+        ) : (
+          <FiImage aria-hidden="true" />
+        )}
       </span>
       <span className="home-meeting-info">
         <span className="home-meeting-meta">
@@ -227,7 +237,8 @@ export default function HomePage({
     const savedLocation = readStoredMapLocation(token);
     return {
       latitude: savedViewport?.latitude ?? savedLocation?.latitude ?? 37.581789,
-      longitude: savedViewport?.longitude ?? savedLocation?.longitude ?? 127.010369,
+      longitude:
+        savedViewport?.longitude ?? savedLocation?.longitude ?? 127.010369,
     };
   });
   const hasStoredViewportRef = useRef(Boolean(readStoredMapViewport(token)));
@@ -291,55 +302,61 @@ export default function HomePage({
     };
   }, [token]);
 
-  const handleAddressSelect = useCallback(async (selection) => {
-    if (addressSaving) return;
-    setAddressSaving(true);
-    try {
-      const savedProfile = await updateMyProfile(token, {
-        mapLocationAddress: selection.address,
-        locationLatitude: selection.latitude,
-        locationLongitude: selection.longitude,
-      });
-      const isSavedToDatabase =
-        savedProfile?.mapLocationAddress === selection.address &&
-        Number(savedProfile.locationLatitude) === selection.latitude &&
-        Number(savedProfile.locationLongitude) === selection.longitude;
-      const selectedLocation = {
-        address: selection.address,
-        latitude: selection.latitude,
-        longitude: selection.longitude,
-      };
-      storeMapLocation(token, selectedLocation);
-      hasStoredViewportRef.current = true;
-      storeMapViewport(token, { ...selectedLocation, level: 3 });
-      setMapLevel(3);
-      setAddress(savedProfile.mapLocationAddress || selection.address);
-      setMapCenter({
-        latitude: selection.latitude,
-        longitude: selection.longitude,
-      });
-      setAddressSearchOpen(false);
-      setNotice(
-        isSavedToDatabase
-          ? '주소와 지도 위치를 저장했어요.'
-          : '이 기기에는 주소를 저장했지만 서버 DB 저장이 확인되지 않았어요. 백엔드를 재시작한 뒤 다시 저장해 주세요.',
-      );
-    } catch (error) {
-      setNotice(
-        error instanceof Error ? error.message : '주소를 저장하지 못했어요.',
-      );
-    } finally {
-      setAddressSaving(false);
-    }
-  }, [addressSaving, token]);
+  const handleAddressSelect = useCallback(
+    async (selection) => {
+      if (addressSaving) return;
+      setAddressSaving(true);
+      try {
+        const savedProfile = await updateMyProfile(token, {
+          mapLocationAddress: selection.address,
+          locationLatitude: selection.latitude,
+          locationLongitude: selection.longitude,
+        });
+        const isSavedToDatabase =
+          savedProfile?.mapLocationAddress === selection.address &&
+          Number(savedProfile.locationLatitude) === selection.latitude &&
+          Number(savedProfile.locationLongitude) === selection.longitude;
+        const selectedLocation = {
+          address: selection.address,
+          latitude: selection.latitude,
+          longitude: selection.longitude,
+        };
+        storeMapLocation(token, selectedLocation);
+        hasStoredViewportRef.current = true;
+        storeMapViewport(token, { ...selectedLocation, level: 3 });
+        setMapLevel(3);
+        setAddress(savedProfile.mapLocationAddress || selection.address);
+        setMapCenter({
+          latitude: selection.latitude,
+          longitude: selection.longitude,
+        });
+        setAddressSearchOpen(false);
+        setNotice(
+          isSavedToDatabase
+            ? '주소와 지도 위치를 저장했어요.'
+            : '이 기기에는 주소를 저장했지만 서버 DB 저장이 확인되지 않았어요. 백엔드를 재시작한 뒤 다시 저장해 주세요.',
+        );
+      } catch (error) {
+        setNotice(
+          error instanceof Error ? error.message : '주소를 저장하지 못했어요.',
+        );
+      } finally {
+        setAddressSaving(false);
+      }
+    },
+    [addressSaving, token],
+  );
 
-  const handleViewportChange = useCallback((viewport) => {
-    hasStoredViewportRef.current = true;
-    storeMapViewport(token, viewport);
-    if (Number.isFinite(Number(viewport.level))) {
-      setMapLevel(Number(viewport.level));
-    }
-  }, [token]);
+  const handleViewportChange = useCallback(
+    (viewport) => {
+      hasStoredViewportRef.current = true;
+      storeMapViewport(token, viewport);
+      if (Number.isFinite(Number(viewport.level))) {
+        setMapLevel(Number(viewport.level));
+      }
+    },
+    [token],
+  );
   // 날짜가 바뀌는 자정에 마커와 목록을 다시 필터링합니다.
   useEffect(() => {
     let midnightTimer;

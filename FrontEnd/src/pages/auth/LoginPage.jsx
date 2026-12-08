@@ -81,7 +81,10 @@ export default function LoginPage({
     <main className="login-page">
       {/* 데스크톱에서는 원본처럼 휴대전화 형태로 표시하는 영역입니다. */}
       <section className="login-phone" aria-label="모이자 로그인">
-        <BrandHomeButton className="auth-brand-home" onClick={onHome ?? onBack} />
+        <BrandHomeButton
+          className="auth-brand-home"
+          onClick={onHome ?? onBack}
+        />
         <div className="login-status" aria-hidden="true">
           <span>9:41</span>
           <span>▮▮▮ · ▰</span>
@@ -92,8 +95,7 @@ export default function LoginPage({
           <div className="login-logo" aria-hidden="true">
             {/* 로고 아이콘 */}
             {/* 별도 이미지 없이 위치 핀 아이콘을 그립니다. */}
-            <FiMapPin />{' '}
-            {/* 위치 아이콘을 마칩니다. */}
+            <FiMapPin /> {/* 위치 아이콘을 마칩니다. */}
           </div>{' '}
           {/* 서비스 이름을 페이지 제목으로 표시합니다. */}
           <h1>로그인</h1>
@@ -104,7 +106,11 @@ export default function LoginPage({
           onSubmit={handleSubmit}
           onChange={() => setMessage('')}>
           {/* 아이디 자동 완성을 지원하는 입력창입니다. */}
-          <LoginInputField name="userId" label="아이디" autoComplete="username" />
+          <LoginInputField
+            name="userId"
+            label="아이디"
+            autoComplete="username"
+          />
           {/* 비밀번호를 가리고 기존 비밀번호 자동 완성을 지원합니다. */}
           <LoginInputField
             name="password"
